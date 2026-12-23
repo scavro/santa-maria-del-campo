@@ -1,0 +1,26 @@
+{
+  "name": "santa-maria-del-campo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Archivo histórico digital, reconstrucción 3D híbrida y documental narrado de la Villa de Santa María del Campo (Burgos).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/three": "^0.176.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}
