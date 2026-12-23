@@ -8,7 +8,7 @@ Esta guía recoge los metadatos verificados, los capítulos exactos sincronizado
 
 | Recurso | Ruta en el proyecto | Especificación |
 | :--- | :--- | :--- |
-| **Vídeo maestro (YouTube y web)** | `public/video/santa-maria-del-campo-documental.mp4` | 1280×720 · 25 fps · H.264 (`yuv420p`, `+faststart`) · Audio AAC 128 kbps 48 kHz · Duración exacta `01:50` (`110,0 s`) |
+| **Vídeo maestro (YouTube y web)** | `public/video/santa-maria-del-campo-documental.mp4` | 1280×720 · 30 fps · H.264 (`yuv420p`, `+faststart`) · Audio AAC 160 kbps 48 kHz · Duración exacta `01:50` (`110,0 s`) |
 | **Subtítulos YouTube (SRT)** | `public/video/santa-maria-del-campo-documental.srt` | Español (España) `es-ES`, sincronizados con las marcas exactas de locución |
 | **Subtítulos Web (WebVTT)** | `public/video/santa-maria-del-campo-documental.vtt` | Formato `<track kind="captions" srclang="es">` para reproductor HTML5 |
 | **Miniatura / Póster oficial** | `public/video/poster-documental.jpg` | 1280×720 JPG (Iglesia de la Asunción, «La Buena Moza») |
@@ -52,6 +52,7 @@ CRÉDITOS Y LICENCIAS
   - Trascoro con tablas atribuidas a Pedro Berruguete: Zarateman · CC BY-SA 3.0 es.
   - Arco de la Vega: santiago lopez-pastor · CC BY-SA 2.0.
   - Portada norte tardogótica y Arco de la Fuente: Elpata33 · CC BY-SA 4.0.
+• Música documental: «Medieval Dream» de Frank Schröter (CC BY 4.0, Wikimedia Commons).
 
 #SantaMariaDelCampo #Burgos #Arlanza #HistoriaDeCastilla #Behetrias #JuanaI #DiegoDeSiloe #PatrimonioDeEspaña
 ```

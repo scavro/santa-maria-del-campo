@@ -61,4 +61,5 @@ Mientras `youtubeVideoId` permanezca vacío, la web muestra automáticamente el 
 
 - **Cartografía y edificios 3D reales:** `© OpenStreetMap contributors` (ODbL 1.0), `Copernicus DEM GLO-90` vía Open-Meteo (CC BY 4.0) e `IGN`.
 - **Fotografías y planos históricos:** Autores de Wikimedia Commons bajo licencias CC0, Dominio público, CC BY-SA 2.0 / 3.0 / 3.0 es / 4.0 (ver detalle completo en `public/assets/archivo/manifest.json` y en la galería de la web).
+- **Música del documental:** *Medieval Dream* de Frank Schröter (CC BY 4.0, Wikimedia Commons).
 - **Datos oficiales:** Instituto Nacional de Estadística (INE, código `09350`), Boletín Oficial del Estado (BOE, Decretos de 1931, 1949 y Orden de 2008) y Junta de Castilla y León (Catálogo BIC, ficha `3319`).

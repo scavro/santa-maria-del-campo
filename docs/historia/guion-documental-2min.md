@@ -51,7 +51,7 @@
   - **Título:** `Merindad de Candemuñó`
   - **Época:** `Libro Becerro de las Behetrías · 1352`
 - **Respaldo archivístico:**
-  - Registro íntegro de `Santa maria del canpo` en el *Libro Becerro de las Behetrías* (1352, fol. 186 ms. ARChV; ed. Fabián Hernández, 1866, pp. 175v–176r): behetría con 14 titulares/grupos de diviseros, principal contribuyente fiscal de su entorno inmediato en la Merindad de Candemuñó, tributando `502 maravedís` anuales de martiniega al rey y `40 cargas de pan` (30 de cebada y 10 de trigo) colectivamente al señor don Martín Gil (*Expediente 01*).
+  - Registro íntegro de Santa María del Campo en el *Libro Becerro de las Behetrías* (1352, fol. 186 ms. ARChV; ed. Fabián Hernández, 1866, pp. 175v–176r): behetría con 14 titulares/grupos de diviseros, principal contribuyente fiscal de su entorno inmediato en la Merindad de Candemuñó, tributando `502 maravedís` anuales de martiniega al rey y `40 cargas de pan` (30 de cebada y 10 de trigo) colectivamente al señor don Martín Gil (*Expediente 01*).
 
 ---
 

@@ -37,7 +37,7 @@ El cotejo directo de la **Edición electrónica del *Becerro Galicano* de San Mi
 Depurada esa confusión, el estado actual de las evidencias verificadas se articula en dos hitos precisos:
 
 1. **Primera evidencia material conservada (siglo XIII):** Los tramos constructivos más antiguos de la **Iglesia de Nuestra Señora de la Asunción** —el cuerpo occidental de tres naves con soluciones protogóticas o del primer gótico burgalés— están datados en el **siglo XIII** (Catálogo de Bienes Protegidos de la Junta de Castilla y León, ficha 3319; Vicente Lampérez, 1920), lo que demuestra la existencia de una comunidad consolidada al menos desde esa centuria. Queda declarada la **laguna documental** sobre el primer diploma inequívoco de los siglos XII–XIII con la grafía completa *Sancta Maria de Campo*, pendiente de compulsa en colecciones catedralicias impresas no digitalizadas en abierto (como el *Libro de Préstamos del Obispado de Burgos*, c. 1250).
-2. **Primera mención documental extensa e inequívoca verificada en fuente primaria digitalizada (1352):** El ***Libro Becerro de las Behetrías***, donde **`Santa maria del canpo`** aparece ya plenamente constituida como la localidad de mayor vigor fiscal de su comarca.
+2. **Primera mención documental extensa e inequívoca verificada en fuente primaria digitalizada (1352):** El ***Libro Becerro de las Behetrías***, donde **Santa María del Campo** aparece ya plenamente constituida como la localidad de mayor vigor fiscal de su comarca.
 
 ---
 
@@ -45,7 +45,7 @@ Depurada esa confusión, el estado actual de las evidencias verificadas se artic
 
 ### 2.1. El *Libro Becerro de las Behetrías* (1352): análisis señorial y fiscal
 
-La pesquisa ordenada por **Pedro I de Castilla** tras las Cortes de Valladolid de 1351 y redactada hacia **1352**, custodiada en el **Archivo de la Real Chancillería de Valladolid** (fol. 186 del manuscrito original; edición de Fabián Hernández, Santander, 1866, pp. 175v–176r), ofrece la radiografía medieval más completa de la villa. Encuadrada en la **Merindad de Candemuñó** —heredera administrativa del antiguo alfoz de Muñó—, **`Santa maria del canpo`** figura bajo el régimen jurídico de **behetría de linaje**, comunidad campesina libre con derecho a elegir señor entre los caballeros naturales o *diviseros* con derecho reconocido en el lugar.
+La pesquisa ordenada por **Pedro I de Castilla** tras las Cortes de Valladolid de 1351 y redactada hacia **1352**, custodiada en el **Archivo de la Real Chancillería de Valladolid** (fol. 186 del manuscrito original; edición de Fabián Hernández, Santander, 1866, pp. 175v–176r), ofrece la radiografía medieval más completa de la villa. Encuadrada en la **Merindad de Candemuñó** —heredera administrativa del antiguo alfoz de Muñó—, **Santa María del Campo** figura bajo el régimen jurídico de **behetría de linaje**, comunidad campesina libre con derecho a elegir señor entre los caballeros naturales o *diviseros* con derecho reconocido en el lugar.
 
 En 1352, el concejo tenía por señor efectivo a **don Martín Gil**, hijo de don Juan Alfonso de Alburquerque (*«Et esta agora el logar por don martin gil fijo de don juan alfonso»*), vástago del poderoso privado de Pedro I. El asiento enumera nada menos que **catorce titulares o grupos de diviseros**, pertenecientes a la cúspide de la nobleza castellana del siglo XIV:
 
@@ -71,7 +71,7 @@ El cotejo directo de los asientos vecinos de la Merindad de Candemuñó en 1352 
 
 | Localidad (grafía de 1352) | Condición jurídica | Martiniega anual al rey | Infurción anual al señor |
 | :--- | :--- | ---: | :--- |
-| **Santa maria del canpo** | **Behetría** | **502 mrs.** (con derechos) | **40 cargas de pan** (30 cebada, 10 trigo), todo el concejo |
+| **Santa María del Campo** | **Behetría** | **502 mrs.** (con derechos) | **40 cargas de pan** (30 cebada, 10 trigo), todo el concejo |
 | Cauia (Cavia) | Behetría | 396 mrs. | *(continúa en fol. siguiente)* |
 | Mazuelo | Behetría | 314 mrs. (con derechos) | 8 cargas de pan (mitad trigo, mitad cebada), todo el concejo |
 | Mahamud | Behetría | 275 mrs. (con derechos) | 4 celemines trigo + 4 cebada por yunta |

@@ -193,7 +193,7 @@ export const CAPITULOS_HISTORIA: readonly CapituloHistoria[] = [
       {
         subtitulo: 'El Libro Becerro de las Behetrías (1352)',
         parrafos: [
-          'La pesquisa ordenada por Pedro I de Castilla tras las Cortes de Valladolid de 1351 (Archivo de la Real Chancillería de Valladolid, fol. 186) presenta a «Santa maria del canpo», dentro de la Merindad de Candemuñó, como behetría de linaje con derecho a elegir señor entre catorce titulares o grupos de diviseros pertenecientes a las grandes casas castellanas (Lara, Haro, Trastámara, Manrique, Aza, Baeza, Rocafull, Guevara, Sandoval, Villalobos y Velasco).',
+          'La pesquisa ordenada por Pedro I de Castilla tras las Cortes de Valladolid de 1351 (Archivo de la Real Chancillería de Valladolid, fol. 186) presenta a Santa María del Campo, dentro de la Merindad de Candemuñó, como behetría de linaje con derecho a elegir señor entre catorce titulares o grupos de diviseros pertenecientes a las grandes casas castellanas (Lara, Haro, Trastámara, Manrique, Aza, Baeza, Rocafull, Guevara, Sandoval, Villalobos y Velasco).',
           'En 1352 el lugar estaba por don Martín Gil, hijo de don Juan Alfonso de Alburquerque. El concejo tributaba 502 maravedís anuales de martiniega al rey (incluidos derechos), 40 cargas de pan anuales de infurción al señor —30 de cebada y 10 de trigo— satisfechas colectivamente por todo el concejo, y 6 maravedís anuales por San Juan a cada divisero. El cotejo con las localidades vecinas de Candemuñó demuestra que ocupaba la primera posición fiscal de su entorno inmediato.',
         ],
       },
@@ -459,7 +459,7 @@ export const CRONOLOGIA: readonly HitoCronologico[] = [
     fechaMostrar: '1352',
     titulo: 'Liderazgo fiscal en el Libro Becerro de las Behetrías',
     descripcion:
-      'Primera mención extensa e inequívoca verificada en fuente primaria digitalizada. «Santa maria del canpo» (Merindad de Candemuñó) es behetría con 14 diviseros, encabezando la contribución de su entorno: 502 maravedís al rey y 40 cargas de pan colectivas al señor don Martín Gil.',
+      'Primera mención extensa e inequívoca verificada en fuente primaria digitalizada. Santa María del Campo (Merindad de Candemuñó) es behetría con 14 diviseros, encabezando la contribución de su entorno: 502 maravedís al rey y 40 cargas de pan colectivas al señor don Martín Gil.',
     epoca: 'baja-edad-media',
     tipoEvidencia: 'verificado',
     fuente: 'Libro Becerro de las Behetrías (ARChV, fol. 186; ed. Fabián Hernández, 1866)',
@@ -752,7 +752,7 @@ export const COMPARATIVA_BEHETRIAS_1352: ComparativaBehetrias1352 = {
   ],
   filas: [
     {
-      localidad1352: 'Santa maria del canpo',
+      localidad1352: 'Santa María del Campo',
       nombreActual: 'Santa María del Campo',
       condicionJuridica: 'Behetría',
       martiniegaMaravedis: 502,

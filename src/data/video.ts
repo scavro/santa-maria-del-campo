@@ -74,7 +74,7 @@ export const DOCUMENTAL_VIDEO: ConfiguracionDocumental = {
       imagenPreviewPath: 'assets/recreaciones/escena-02-behetrias-1352.jpg',
       atribucionesPantalla: 'Recreación artística · Libro Becerro de las Behetrías (ARChV, fol. 186)',
       respaldoArchivistico: [
-        'Asiento íntegro de «Santa maria del canpo» en el Libro Becerro de las Behetrías (1352, fol. 186; ed. Fabián Hernández, 1866, pp. 175v–176r).',
+        'Asiento íntegro de Santa María del Campo en el Libro Becerro de las Behetrías (1352, fol. 186; ed. Fabián Hernández, 1866, pp. 175v–176r).',
         '502 maravedís anuales de martiniega al rey y 40 cargas de pan (30 cebada y 10 trigo) satisfechas colectivamente por el concejo a don Martín Gil.',
       ],
     },

@@ -42,7 +42,7 @@ export const ARCHIVO_DOCUMENTAL: readonly EntradaArchivo[] = [
     categoria: 'fuente-primaria',
     epoca: 'baja-edad-media',
     descripcion:
-      'Primera mención extensa e inequívoca verificada de «Santa maria del canpo» (Merindad de Candemuñó, fol. 186 del ms. original; pp. 173r y 175v–176r): régimen de behetría, 14 diviseros, 502 mrs. de martiniega y 40 cargas de pan de infurción.',
+      'Primera mención extensa e inequívoca verificada de Santa María del Campo (Merindad de Candemuñó, fol. 186 del ms. original; pp. 173r y 175v–176r): régimen de behetría, 14 diviseros, 502 mrs. de martiniega y 40 cargas de pan de infurción.',
     url: 'https://archive.org/details/bub_gb_393SjKuQcqgC',
     urlEtiqueta: 'Consultar en Internet Archive',
     accesoAbierto: true,

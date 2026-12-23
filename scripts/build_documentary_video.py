@@ -13,9 +13,9 @@ Genera:
        - public/assets/recreaciones/escena-04-corte-1507.jpg
        - public/assets/recreaciones/escena-05-buena-moza-1527.jpg
        - public/assets/recreaciones/escena-06-resistencia-1608-1811.jpg
-  4. Banda ambiental de cámara histórica sintetizada limpiamente en estéreo 48 kHz (-23 dB bajo voz).
+  4. Música documental real acústica («Medieval Dream» de Frank Schröter, CC BY 4.0, Wikimedia Commons) con ducking suave bajo voz.
   5. Subtítulos sincronizados exactos (.srt, .vtt y .ass quemado en banda inferior).
-  6. Vídeo documental final 1280x720 25fps H.264 + AAC (<25 MB, <=120 s) y póster 1280x720:
+  6. Vídeo documental final 1280x720 30fps H.264 + AAC (<25 MB, <=120 s) sin temblores de marco y póster 1280x720:
        - public/video/santa-maria-del-campo-documental.mp4
        - public/video/santa-maria-del-campo-documental.srt
        - public/video/santa-maria-del-campo-documental.vtt
@@ -66,6 +66,7 @@ def float_blur(arr: np.ndarray, sigma: float) -> np.ndarray:
 # ---------------------------------------------------------------------------
 ROOT = Path(__file__).resolve().parent.parent
 DATA_OSM = ROOT / "data" / "raw" / "osm-village.json"
+MUSIC_ASSET = ROOT / "scripts" / "assets" / "medieval_dream.ogg"
 ARCHIVO_DIR = ROOT / "public" / "assets" / "archivo"
 RECREACIONES_DIR = ROOT / "public" / "assets" / "recreaciones"
 VIDEO_DIR = ROOT / "public" / "video"
@@ -685,16 +686,21 @@ def render_map_01_relief(osm: dict[str, Any]) -> tuple[Image.Image, Image.Image]
     draw.text((tag_x + 14, tag_y + 8), "Santa María del Campo", fill=(252, 244, 226, 255), font=f_pin_t)
     draw.text((tag_x + 14, tag_y + 39), "Promontorio urbano · 827–829 m (IGN / DEM)", fill=(224, 198, 146, 255), font=f_pin_s)
 
-    # Recuadro de localización España / Castilla y León / Burgos (izquierda, zona segura!)
-    draw_iberia_inset(img_base, (92, 505, 452, 865))
+    # Separar capa de mapa puro (para paneo/zoom subpíxel) de los recuadros flotantes estáticos (0 temblores)
+    map_clean = img_base.copy()
+    hud_widgets = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hw_draw = ImageDraw.Draw(hud_widgets, "RGBA")
 
-    # Leyenda hipsométrica + escala métrica (derecha inferior, zona segura arriba de y=870!)
+    # Recuadro de localización España / Castilla y León / Burgos (izquierda, 100 % estático en vídeo)
+    draw_iberia_inset(hud_widgets, (92, 505, 452, 865))
+
+    # Leyenda hipsométrica + escala métrica (derecha inferior, 100 % estática en vídeo)
     leg_x, leg_y, leg_w, leg_h = 1485, 585, 345, 280
-    draw_rounded_rect(draw, (leg_x, leg_y, leg_x + leg_w, leg_y + leg_h), radius=10,
+    draw_rounded_rect(hw_draw, (leg_x, leg_y, leg_x + leg_w, leg_y + leg_h), radius=10,
                       fill=(24, 21, 18, 224), outline=(196, 163, 102, 220), width=2)
     f_lh = get_font(FONT_SANS_BOLD, 16)
     f_lb = get_font(FONT_SANS_REG, 14)
-    draw.text((leg_x + 18, leg_y + 14), "RELIEVE REAL · COPERNICUS DEM", fill=(228, 200, 144, 255), font=f_lh)
+    hw_draw.text((leg_x + 18, leg_y + 14), "RELIEVE REAL · COPERNICUS DEM", fill=(228, 200, 144, 255), font=f_lh)
     # Barra de color hipsométrica
     bx0, by0, bw, bh = leg_x + 18, leg_y + 46, leg_w - 36, 20
     for i in range(bw):
@@ -702,36 +708,38 @@ def render_map_01_relief(osm: dict[str, Any]) -> tuple[Image.Image, Image.Image]
         rc = int(np.interp(ft, stops, cols[:, 0]))
         gc = int(np.interp(ft, stops, cols[:, 1]))
         bc = int(np.interp(ft, stops, cols[:, 2]))
-        draw.line([(bx0 + i, by0), (bx0 + i, by0 + bh)], fill=(rc, gc, bc, 255))
-    draw.rectangle((bx0, by0, bx0 + bw, by0 + bh), outline=(218, 198, 162, 210), width=1)
+        hw_draw.line([(bx0 + i, by0), (bx0 + i, by0 + bh)], fill=(rc, gc, bc, 255))
+    hw_draw.rectangle((bx0, by0, bx0 + bw, by0 + bh), outline=(218, 198, 162, 210), width=1)
     for lbl, frac in [("797 m", 0.0), ("815 m", 0.36), ("829 m", 0.64), ("847 m", 1.0)]:
         lx = bx0 + int(frac * bw)
-        bb = draw.textbbox((0, 0), lbl, font=f_lb)
+        bb = hw_draw.textbbox((0, 0), lbl, font=f_lb)
         ox = min(max(lx - (bb[2] - bb[0]) // 2, bx0), bx0 + bw - (bb[2] - bb[0]))
-        draw.text((ox, by0 + bh + 6), lbl, fill=(235, 228, 214, 245), font=f_lb)
+        hw_draw.text((ox, by0 + bh + 6), lbl, fill=(235, 228, 214, 245), font=f_lb)
 
-    draw.text((leg_x + 18, leg_y + 104), "Desnivel real en radio urbano: 50 m", fill=(224, 216, 200, 240), font=f_lb)
-    draw.text((leg_x + 18, leg_y + 126), "Curvas de nivel: equidistancia 5 m / 10 m", fill=(224, 216, 200, 240), font=f_lb)
-    draw.text((leg_x + 18, leg_y + 148), "Huella edificada real: 1.690 inmuebles (OSM)", fill=(224, 216, 200, 240), font=f_lb)
+    hw_draw.text((leg_x + 18, leg_y + 104), "Desnivel real en radio urbano: 50 m", fill=(224, 216, 200, 240), font=f_lb)
+    hw_draw.text((leg_x + 18, leg_y + 126), "Curvas de nivel: equidistancia 5 m / 10 m", fill=(224, 216, 200, 240), font=f_lb)
+    hw_draw.text((leg_x + 18, leg_y + 148), "Huella edificada real: 1.690 inmuebles (OSM)", fill=(224, 216, 200, 240), font=f_lb)
 
     # Escala métrica exacta (200 m o 250 m, con amplio espacio libre junto a la rosa de los vientos)
     px_per_m = W / (dlon * 111320 * cos_lat)
     scale_m = 200 if int(round(250 * px_per_m)) > 215 else 250
     bar_px = int(round(scale_m * px_per_m))
     sx0, sy0 = leg_x + 18, leg_y + 206
-    draw.rectangle((sx0, sy0, sx0 + bar_px, sy0 + 8), fill=(242, 232, 210, 245), outline=(180, 150, 96, 255))
-    draw.rectangle((sx0, sy0, sx0 + bar_px // 2, sy0 + 8), fill=(196, 154, 88, 255))
-    draw.text((sx0, sy0 + 14), "0", fill=(235, 228, 214, 245), font=f_lb)
-    draw.text((sx0 + bar_px // 2 - 16, sy0 + 14), f"{scale_m // 2} m", fill=(235, 228, 214, 245), font=f_lb)
-    draw.text((sx0 + bar_px - 22, sy0 + 14), f"{scale_m} m", fill=(235, 228, 214, 245), font=f_lb)
+    hw_draw.rectangle((sx0, sy0, sx0 + bar_px, sy0 + 8), fill=(242, 232, 210, 245), outline=(180, 150, 96, 255))
+    hw_draw.rectangle((sx0, sy0, sx0 + bar_px // 2, sy0 + 8), fill=(196, 154, 88, 255))
+    hw_draw.text((sx0, sy0 + 14), "0", fill=(235, 228, 214, 245), font=f_lb)
+    hw_draw.text((sx0 + bar_px // 2 - 16, sy0 + 14), f"{scale_m // 2} m", fill=(235, 228, 214, 245), font=f_lb)
+    hw_draw.text((sx0 + bar_px - 22, sy0 + 14), f"{scale_m} m", fill=(235, 228, 214, 245), font=f_lb)
 
     # Rosa de los vientos en la esquina derecha de la leyenda
-    draw_compass_rose(draw, leg_x + leg_w - 42, leg_y + 220, 22, (232, 220, 196), (218, 86, 62))
+    draw_compass_rose(hw_draw, leg_x + leg_w - 42, leg_y + 220, 22, (232, 220, 196), (218, 86, 62))
 
-    video_plate = img_base.copy()
+    # Guardar widgets estáticos escalados a 1280x720 RGBA para superposición pixel-locked
+    hud_widgets.resize((1280, 720), Image.Resampling.LANCZOS).save(OVERLAYS_DIR / "map_hud_01.png", "PNG")
 
-    # Versión standalone (con título cartográfico y atribución visible en archivo JPG)
-    standalone = img_base.copy()
+    # Versión standalone (con widgets + título cartográfico y atribución visible en archivo JPG)
+    standalone = map_clean.copy()
+    standalone.paste(hud_widgets, (0, 0), hud_widgets)
     sd = ImageDraw.Draw(standalone, "RGBA")
     draw_rounded_rect(sd, (42, 32, 680, 128), radius=10, fill=(24, 21, 18, 220), outline=(196, 163, 102, 220), width=2)
     sd.text((62, 46), "Santa María del Campo (Burgos)", fill=(252, 244, 226, 255), font=get_font(FONT_SERIF_BOLD, 34))
@@ -744,7 +752,7 @@ def render_map_01_relief(osm: dict[str, Any]) -> tuple[Image.Image, Image.Image]
     draw_rounded_rect(sd, (W - aw - 72, 36, W - 36, 78), radius=8, fill=(24, 21, 18, 215), outline=(196, 163, 102, 200), width=1)
     sd.text((W - aw - 54, 47), attr, fill=(240, 232, 216, 255), font=f_at)
 
-    return standalone, video_plate
+    return standalone, map_clean
 
 
 def render_map_07_urban_plan(osm: dict[str, Any]) -> tuple[Image.Image, Image.Image]:
@@ -916,12 +924,17 @@ def render_map_07_urban_plan(osm: dict[str, Any]) -> tuple[Image.Image, Image.Im
         draw.text((bx + 16, by + 6), title, fill=(252, 245, 232, 255), font=f_ct)
         draw.text((bx + 16, by + 32), sub, fill=(224, 208, 178, 245), font=f_cs)
 
-    # Ficha estadística y patrimonial (inferior izquierda, zona segura!)
+    # Separar capa de mapa puro de la ficha flotante estática (0 temblores en bordes)
+    map_clean = img.copy()
+    hud_widgets = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hw_draw = ImageDraw.Draw(hud_widgets, "RGBA")
+
+    # Ficha estadística y patrimonial (inferior izquierda, 100 % estática en vídeo)
     fx0, fy0, fw, fh = 88, 624, 424, 244
-    draw_rounded_rect(draw, (fx0, fy0, fx0 + fw, fy0 + fh), radius=10,
+    draw_rounded_rect(hw_draw, (fx0, fy0, fx0 + fw, fy0 + fh), radius=10,
                       fill=(26, 22, 18, 232), outline=(188, 152, 92, 235), width=2)
-    draw.text((fx0 + 20, fy0 + 16), "PATRIMONIO Y DATOS ACTUALES", fill=(228, 198, 138, 255), font=get_font(FONT_SANS_BOLD, 16))
-    draw.line([(fx0 + 20, fy0 + 42), (fx0 + fw - 20, fy0 + 42)], fill=(188, 152, 92, 160), width=1)
+    hw_draw.text((fx0 + 20, fy0 + 16), "PATRIMONIO Y DATOS ACTUALES", fill=(228, 198, 138, 255), font=get_font(FONT_SANS_BOLD, 16))
+    hw_draw.line([(fx0 + 20, fy0 + 42), (fx0 + fw - 20, fy0 + 42)], fill=(188, 152, 92, 160), width=1)
     rows = [
         ("Población oficial:", "489 habitantes (INE, 2026)"),
         ("Tejido cartografiado:", "1.690 edificios reales (OSM)"),
@@ -932,25 +945,26 @@ def render_map_07_urban_plan(osm: dict[str, Any]) -> tuple[Image.Image, Image.Im
     f_rv = get_font(FONT_SANS_REG, 15)
     for idx_r, (k, v) in enumerate(rows):
         ry = fy0 + 54 + idx_r * 28
-        draw.text((fx0 + 20, ry), k, fill=(214, 192, 152, 245), font=f_rk)
-        draw.text((fx0 + 180, ry), v, fill=(248, 242, 230, 255), font=f_rv)
+        hw_draw.text((fx0 + 20, ry), k, fill=(214, 192, 152, 245), font=f_rk)
+        hw_draw.text((fx0 + 180, ry), v, fill=(248, 242, 230, 255), font=f_rv)
 
     # Escala métrica exacta (200 m) + rosa de vientos con amplio aire
     px_per_m = W / (dlon * 111320 * cos_lat)
     bar_200 = int(round(200 * px_per_m))
     sx0, sy0 = fx0 + 20, fy0 + 196
-    draw.rectangle((sx0, sy0, sx0 + bar_200, sy0 + 8), fill=(244, 236, 218, 245), outline=(188, 152, 92, 255))
-    draw.rectangle((sx0, sy0, sx0 + bar_200 // 2, sy0 + 8), fill=(188, 146, 82, 255))
+    hw_draw.rectangle((sx0, sy0, sx0 + bar_200, sy0 + 8), fill=(244, 236, 218, 245), outline=(188, 152, 92, 255))
+    hw_draw.rectangle((sx0, sy0, sx0 + bar_200 // 2, sy0 + 8), fill=(188, 146, 82, 255))
     f_sc = get_font(FONT_SANS_REG, 13)
-    draw.text((sx0, sy0 + 13), "0", fill=(232, 224, 208, 240), font=f_sc)
-    draw.text((sx0 + bar_200 // 2 - 14, sy0 + 13), "100 m", fill=(232, 224, 208, 240), font=f_sc)
-    draw.text((sx0 + bar_200 - 20, sy0 + 13), "200 m", fill=(232, 224, 208, 240), font=f_sc)
-    draw_compass_rose(draw, fx0 + fw - 44, fy0 + 206, 18, (234, 222, 198), (196, 68, 52))
+    hw_draw.text((sx0, sy0 + 13), "0", fill=(232, 224, 208, 240), font=f_sc)
+    hw_draw.text((sx0 + bar_200 // 2 - 14, sy0 + 13), "100 m", fill=(232, 224, 208, 240), font=f_sc)
+    hw_draw.text((sx0 + bar_200 - 20, sy0 + 13), "200 m", fill=(232, 224, 208, 240), font=f_sc)
+    draw_compass_rose(hw_draw, fx0 + fw - 44, fy0 + 206, 18, (234, 222, 198), (196, 68, 52))
 
-    video_plate = img.copy()
+    hud_widgets.resize((1280, 720), Image.Resampling.LANCZOS).save(OVERLAYS_DIR / "map_hud_07.png", "PNG")
 
-    # Versión standalone (con título y atribución)
-    standalone = img.copy()
+    # Versión standalone (con ficha + título y atribución)
+    standalone = map_clean.copy()
+    standalone.paste(hud_widgets, (0, 0), hud_widgets)
     sd = ImageDraw.Draw(standalone, "RGBA")
     draw_rounded_rect(sd, (42, 32, 665, 128), radius=10, fill=(26, 22, 18, 225), outline=(188, 152, 92, 230), width=2)
     sd.text((62, 46), "Santa María del Campo · Plano actual", fill=(252, 244, 226, 255), font=get_font(FONT_SERIF_BOLD, 33))
@@ -963,7 +977,7 @@ def render_map_07_urban_plan(osm: dict[str, Any]) -> tuple[Image.Image, Image.Im
     draw_rounded_rect(sd, (W - aw - 68, 36, W - 36, 76), radius=8, fill=(26, 22, 18, 220), outline=(188, 152, 92, 210), width=1)
     sd.text((W - aw - 52, 47), attr, fill=(242, 234, 218, 255), font=f_at)
 
-    return standalone, video_plate
+    return standalone, map_clean
 
 
 # ---------------------------------------------------------------------------
@@ -1041,7 +1055,7 @@ def render_scene_02_behetrias(sc: SceneSpec) -> tuple[Image.Image, Image.Image]:
     muted = (96, 76, 56, 255)
 
     d.text((px0 + 32, py0 + 28), "LIBRO BECERRO DE LAS BEHETRÍAS", fill=crimson, font=get_font(FONT_SANS_BOLD, 18))
-    d.text((px0 + 32, py0 + 56), "«Santa maria del canpo»", fill=ink, font=get_font(FONT_SERIF_BOLD, 34))
+    d.text((px0 + 32, py0 + 56), "Santa María del Campo", fill=ink, font=get_font(FONT_SERIF_BOLD, 34))
     d.text((px0 + 32, py0 + 100), "Merindad de Candemuñó · Fol. 186 · Año 1352", fill=muted, font=get_font(FONT_SERIF_ITAL, 20))
     d.line([(px0 + 32, py0 + 136), (px1 - 32, py0 + 136)], fill=(156, 122, 76, 200), width=2)
 
@@ -1408,105 +1422,31 @@ def render_poster() -> None:
 
 
 # ---------------------------------------------------------------------------
-# 6. Síntesis de música ambiental de cámara histórica (48 kHz estéreo)
+# 6. Preparación de música documental real («Medieval Dream», CC BY 4.0)
 # ---------------------------------------------------------------------------
-def synthesize_ambient_music(total_dur: float, scene_starts: list[float], out_wav: Path) -> None:
-    """Acordes modales cálidos (Re dórico -> cadencia Re mayor) tipo viola da gamba + arpa sutil."""
-    sr = 48000
-    n = int(math.ceil(total_dur * sr))
-    t = np.linspace(0.0, total_dur, n, endpoint=False, dtype=np.float64)
-
-    # Progresión modal histórica (7 compases largos alineados con las 7 escenas)
-    # Frecuencias en Hz (Re dórico / Renacimiento castellano -> Picardie D major al cierre)
-    chords = [
-        (73.42, 146.83, 220.00, 293.66, 349.23),  # Esc 1: Dm (D2, D3, A3, D4, F4)
-        (65.41, 130.81, 196.00, 261.63, 329.63),  # Esc 2: C  (C2, C3, G3, C4, E4)
-        (58.27, 146.83, 233.08, 293.66, 349.23),  # Esc 3: Bb (Bb1, D3, Bb3, D4, F4)
-        (55.00, 130.81, 220.00, 261.63, 329.63),  # Esc 4: Am (A1, C3, A3, C4, E4) - solemne 1507
-        (73.42, 146.83, 220.00, 293.66, 369.99),  # Esc 5: D  (D2, D3, A3, D4, F#4) - esplendor 1527
-        (65.41, 146.83, 196.00, 233.08, 293.66),  # Esc 6: Gm/C (tensión histórica)
-        (73.42, 146.83, 220.00, 293.66, 369.99),  # Esc 7: D mayor cálido (legado eterno)
-    ]
-
-    bounds = list(scene_starts) + [total_dur]
-    left = np.zeros(n, dtype=np.float64)
-    right = np.zeros(n, dtype=np.float64)
-
-    for idx, chord in enumerate(chords):
-        t0 = bounds[idx]
-        t1 = bounds[idx + 1]
-        # Ventana suave con solape cruzado de 2.2 s
-        s0 = max(0.0, t0 - 1.1)
-        s1 = min(total_dur, t1 + 1.1)
-        i0 = int(s0 * sr)
-        i1 = int(s1 * sr)
-        seg_t = t[i0:i1]
-        local = seg_t - s0
-        seg_dur = s1 - s0
-
-        env = np.ones_like(seg_t)
-        fade_in = min(2.0, seg_dur * 0.35)
-        fade_out = min(2.2, seg_dur * 0.35)
-        m_in = local < fade_in
-        m_out = local > (seg_dur - fade_out)
-        env[m_in] = 0.5 - 0.5 * np.cos(np.pi * local[m_in] / fade_in)
-        env[m_out] = 0.5 - 0.5 * np.cos(np.pi * (seg_dur - local[m_out]) / fade_out)
-
-        # Respiración lenta de cuerdas
-        breath = 0.88 + 0.12 * np.sin(2.0 * np.pi * 0.14 * seg_t + idx)
-        pad_l = np.zeros_like(seg_t)
-        pad_r = np.zeros_like(seg_t)
-
-        for j, freq in enumerate(chord):
-            # Ligerísima desafinación coral estéreo (calidez de cámara)
-            w = 0.24 if j == 0 else (0.19 if j == 1 else 0.13)
-            vib = 1.0 + 0.0018 * np.sin(2.0 * np.pi * (0.28 + 0.05 * j) * seg_t + j)
-            ph_l = 2.0 * np.pi * (freq * 0.9992) * seg_t * vib + j * 0.7
-            ph_r = 2.0 * np.pi * (freq * 1.0008) * seg_t * vib + j * 1.3
-            # Timbre cálido de viola/órgano positivo (fundamental + 2º y 3º armónico suaves)
-            tone_l = np.sin(ph_l) + 0.26 * np.sin(2.0 * ph_l) + 0.08 * np.sin(3.0 * ph_l)
-            tone_r = np.sin(ph_r) + 0.26 * np.sin(2.0 * ph_r) + 0.08 * np.sin(3.0 * ph_r)
-            pan = 0.35 + 0.30 * (j / max(1, len(chord) - 1))
-            pad_l += w * (1.0 - pan) * tone_l
-            pad_r += w * pan * tone_r
-
-        # Pulsación muy suave tipo laúd/arpa al inicio de cada capítulo
-        arp_times = [t0 + 0.15, t0 + 0.65, t0 + 1.15]
-        for k, at in enumerate(arp_times):
-            if at >= total_dur - 1.5:
-                continue
-            afreq = chord[min(k + 2, len(chord) - 1)] * 2.0
-            dt = seg_t - at
-            amask = (dt >= 0.0) & (dt < 3.6)
-            if np.any(amask):
-                aenv = np.exp(-dt[amask] * 1.45) * (1.0 - np.exp(-dt[amask] * 65.0))
-                ap = 0.055 * aenv * (np.sin(2.0 * np.pi * afreq * dt[amask]) + 0.22 * np.sin(4.0 * np.pi * afreq * dt[amask]))
-                pad_l[amask] += ap * (0.65 if k % 2 == 0 else 0.35)
-                pad_r[amask] += ap * (0.35 if k % 2 == 0 else 0.65)
-
-        left[i0:i1] += pad_l * env * breath
-        right[i0:i1] += pad_r * env * breath
-
-    # Envolvente global inicio/cierre
-    g_env = np.ones(n, dtype=np.float64)
-    fi = int(1.6 * sr)
-    fo = int(3.0 * sr)
-    g_env[:fi] = np.linspace(0.0, 1.0, fi) ** 1.4
-    g_env[-fo:] = np.linspace(1.0, 0.0, fo) ** 1.6
-    left *= g_env
-    right *= g_env
-
-    # Normalizar a pico limpio -6 dBFS (el mezclador FFmpeg la bajará a -23 dB bajo la voz)
-    peak = max(np.max(np.abs(left)), np.max(np.abs(right)), 1e-6)
-    scale = 0.50 / peak
-    stereo = np.stack([left * scale, right * scale], axis=-1)
-    pcm = np.clip(stereo * 32767.0, -32768, 32767).astype(np.int16)
-
-    with wave.open(str(out_wav), "wb") as wf:
-        wf.setnchannels(2)
-        wf.setsampwidth(2)
-        wf.setframerate(sr)
-        wf.writeframes(pcm.tobytes())
+def prepare_music_track(total_dur: float, out_wav: Path) -> None:
+    """Prepara la pista instrumental real 'Medieval Dream' (Frank Schröter, CC BY 4.0) a 48 kHz estéreo."""
+    if not MUSIC_ASSET.exists():
+        raise FileNotFoundError(
+            f"Falta la pista musical {MUSIC_ASSET}. Descarga 'Medieval Dream by Frank Schröter.ogg' (CC BY 4.0) de Wikimedia Commons."
+        )
+    fade_out_st = max(0.0, total_dur - 3.6)
+    af = (
+        f"atrim=0:{total_dur:.3f},asetpts=PTS-STARTPTS,"
+        f"aresample=48000,aformat=channel_layouts=stereo,"
+        f"equalizer=f=2200:width_type=o:width=1.4:g=-2.8,"
+        f"highpass=f=65,lowpass=f=12500,"
+        f"loudnorm=I=-20:TP=-2.0:LRA=11,"
+        f"afade=t=in:st=0:d=1.6,afade=t=out:st={fade_out_st:.3f}:d=3.6"
+    )
+    run_cmd([
+        "ffmpeg", "-y",
+        "-i", str(MUSIC_ASSET),
+        "-af", af,
+        "-t", f"{total_dur:.3f}",
+        "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
+        str(out_wav),
+    ], desc="Preparación de música instrumental real (Medieval Dream · CC BY 4.0)")
 
 
 # ---------------------------------------------------------------------------
@@ -1567,13 +1507,30 @@ def split_long_cue(t0: float, t1: float, text: str, max_chars: int = 84) -> list
 def wrap_two_lines(text: str, max_line: int = 48) -> str:
     if len(text) <= max_line:
         return text
-    mid = len(text) // 2
-    best = text.rfind(" ", 0, mid + 6)
-    if best < 10:
-        best = text.find(" ", mid)
-    if best == -1:
-        return text
-    return text[:best].strip() + "\n" + text[best + 1:].strip()
+    bad_endings = {"de", "del", "la", "el", "los", "las", "y", "en", "a", "su", "con", "por", "al", "un", "una", "que"}
+    words = text.split()
+    best_idx = None
+    best_score = 10**9
+    for i in range(1, len(words)):
+        l1 = " ".join(words[:i])
+        l2 = " ".join(words[i:])
+        if len(l1) > max_line + 4 or len(l2) > max_line + 4:
+            continue
+        penalty = abs(len(l1) - len(l2))
+        if words[i - 1].lower().strip(",;:") in bad_endings:
+            penalty += 30
+        if penalty < best_score:
+            best_score = penalty
+            best_idx = i
+    if best_idx is None:
+        mid = len(text) // 2
+        best = text.rfind(" ", 0, mid + 6)
+        if best < 10:
+            best = text.find(" ", mid)
+        if best == -1:
+            return text
+        return text[:best].strip() + "\n" + text[best + 1:].strip()
+    return " ".join(words[:best_idx]) + "\n" + " ".join(words[best_idx:])
 
 
 def fmt_srt_time(sec: float) -> str:
@@ -1657,42 +1614,135 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------------------------------------------------------------------
-# 8. Montaje cinematográfico con FFmpeg (Ken Burns sin vibración + xfade + mezcla)
+# 8. Montaje cinematográfico 30 fps SIN TEMBLORES (subpíxel Lanczos + marcos fijos)
 # ---------------------------------------------------------------------------
-def build_scene_clip(sc: SceneSpec, plate_path: Path, overlay_path: Path, dur: float, out_clip: Path) -> None:
-    fps = 25
-    frames = int(round(dur * fps))
-    # Supersampling a 2560x1440 para Ken Burns ultrasuave sin vibración de píxel
-    if sc.ken_burns == "zoom_in":
-        zp = f"zoompan=z='1.00+0.065*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
-    elif sc.ken_burns == "zoom_out":
-        zp = f"zoompan=z='1.065-0.060*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
-    elif sc.ken_burns == "pan_lr":
-        zp = f"zoompan=z='1.055+0.020*on/{frames}':x='(iw-iw/zoom)*(0.18+0.64*on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
-    elif sc.ken_burns == "pan_rl":
-        zp = f"zoompan=z='1.055+0.020*on/{frames}':x='(iw-iw/zoom)*(0.82-0.64*on/{frames})':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
-    elif sc.ken_burns == "push_left":
-        zp = f"zoompan=z='1.00+0.065*on/{frames}':x='(iw-iw/zoom)*0.34':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
-    elif sc.ken_burns == "gentle_in":
-        zp = f"zoompan=z='1.00+0.045*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
-    else:  # pull_back
-        zp = f"zoompan=z='1.068-0.068*on/{frames}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1280x720:fps={fps}"
+def subpixel_crop_resize(
+    src: Image.Image,
+    target_w: int,
+    target_h: int,
+    zoom: float,
+    pan_x: float = 0.5,
+    pan_y: float = 0.5,
+) -> Image.Image:
+    """Recorta con coordenadas flotantes exactas (sin salto entero) y reescala con Lanczos."""
+    sw, sh = src.size
+    target_ar = target_w / target_h
+    src_ar = sw / sh
+    if src_ar > target_ar:
+        base_h = float(sh)
+        base_w = base_h * target_ar
+    else:
+        base_w = float(sw)
+        base_h = base_w / target_ar
+    cw = base_w / zoom
+    ch = base_h / zoom
+    max_x = max(0.0, sw - cw)
+    max_y = max(0.0, sh - ch)
+    x0 = max_x * pan_x
+    y0 = max_y * pan_y
+    return src.resize((target_w, target_h), resample=Image.Resampling.LANCZOS, box=(x0, y0, x0 + cw, y0 + ch))
 
-    fc = (
-        f"[0:v]scale=2560:1440:flags=lanczos,{zp},format=rgba[bg];"
-        f"[bg][1:v]overlay=0:0:shortest=1,format=yuv420p[v]"
-    )
-    run_cmd([
+
+def build_scene_clip(sc: SceneSpec, plate_path: Path, overlay_path: Path, dur: float, out_clip: Path) -> None:
+    """Renderiza cada escena a 30 fps con marcos/cartelas 100 % fijos (0,000 px de temblor)."""
+    fps = 30
+    W, H = 1280, 720
+    frames = int(round(dur * fps))
+
+    overlay_rgba = Image.open(overlay_path).convert("RGBA")
+
+    # Definir estrategia sin temblores por escena:
+    # - Escenas 1 y 7 (mapas reales): el mapa base desliza con subpíxel Lanczos y los recuadros HUD quedan 100 % fijos.
+    # - Escenas 2, 3, 4, 5, 6 (láminas con marcos): todo el lienzo, bordes, tarjetas y fotos laterales son 100 % fijos;
+    #   solo la obra interior dentro del marco fijo respira suavemente con subpíxel Lanczos.
+    animated_windows: list[tuple[Image.Image, tuple[int, int, int, int], tuple[float, float], tuple[float, float], tuple[float, float]]] = []
+    map_mode = False
+    map_src: Image.Image | None = None
+    map_hud_rgba: Image.Image | None = None
+    static_bg: Image.Image | None = None
+
+    if sc.index in (1, 7):
+        map_mode = True
+        map_src = Image.open(plate_path).convert("RGB")
+        hud_name = "map_hud_01.png" if sc.index == 1 else "map_hud_07.png"
+        map_hud_rgba = Image.alpha_composite(
+            Image.open(OVERLAYS_DIR / hud_name).convert("RGBA"),
+            overlay_rgba,
+        )
+    else:
+        # Lienzo estático pixel-locked a 1280x720 (plate + HUD ya fundidos)
+        plate_1280 = Image.open(plate_path).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        plate_rgba = plate_1280.convert("RGBA")
+        static_bg = Image.alpha_composite(plate_rgba, overlay_rgba).convert("RGB")
+
+        # Ventanas interiores exactas (2/3 de 1920x1080, metidas 1 px dentro del marco para respetar el borde fino)
+        if sc.index == 2:
+            art = warm_editorial_grade(Image.open(GEN_DIR / "base_02.jpg"), sepia_amt=0.10, contrast=1.05)
+            animated_windows.append((art, (59, 126, 813, 572), (1.00, 1.05), (0.42, 0.58), (0.50, 0.50)))
+        elif sc.index == 3:
+            art = warm_editorial_grade(Image.open(GEN_DIR / "base_03.jpg"), sepia_amt=0.08, contrast=1.05)
+            animated_windows.append((art, (59, 126, 783, 572), (1.05, 1.00), (0.54, 0.46), (0.50, 0.50)))
+        elif sc.index == 4:
+            art = ImageEnhance.Contrast(Image.open(GEN_DIR / "base_04.jpg").convert("RGB")).enhance(1.06)
+            animated_windows.append((art, (58, 124, 838, 573), (1.00, 1.055), (0.45, 0.55), (0.48, 0.50)))
+        elif sc.index == 5:
+            torre = warm_editorial_grade(Image.open(ARCHIVO_DIR / "torre-siloe.jpg"), sepia_amt=0.08, contrast=1.06)
+            trascoro = warm_editorial_grade(Image.open(ARCHIVO_DIR / "trascoro-berruguete.jpg"), sepia_amt=0.05, contrast=1.07)
+            animated_windows.append((torre, (68, 135, 378, 524), (1.00, 1.05), (0.50, 0.50), (0.34, 0.24)))
+            animated_windows.append((trascoro, (878, 135, 1212, 524), (1.00, 1.045), (0.50, 0.50), (0.50, 0.46)))
+        elif sc.index == 6:
+            art = warm_editorial_grade(Image.open(GEN_DIR / "base_06.jpg"), sepia_amt=0.06, contrast=1.06)
+            animated_windows.append((art, (59, 126, 783, 572), (1.045, 1.00), (0.58, 0.42), (0.50, 0.50)))
+
+    cmd = [
         "ffmpeg", "-y",
-        "-loop", "1", "-i", str(plate_path),
-        "-loop", "1", "-i", str(overlay_path),
-        "-filter_complex", fc,
-        "-map", "[v]",
-        "-t", f"{dur:.3f}",
+        "-f", "rawvideo",
+        "-vcodec", "rawvideo",
+        "-pix_fmt", "rgb24",
+        "-s", f"{W}x{H}",
         "-r", str(fps),
+        "-i", "-",
         "-c:v", "libx264", "-preset", "fast", "-crf", "16", "-pix_fmt", "yuv420p",
         str(out_clip),
-    ], desc=f"Ken Burns + HUD Escena {sc.index:02d} ({dur:.2f}s)")
+    ]
+    print(f"[RUN] Render 30fps sin temblores Escena {sc.index:02d} ({dur:.2f}s, {frames} frames)")
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    assert proc.stdin is not None
+
+    try:
+        for f_idx in range(frames):
+            t = f_idx / max(1, frames - 1)
+            # Curva suave sin acelerones bruscos
+            eased = 0.5 - 0.5 * math.cos(math.pi * t)
+            if map_mode:
+                assert map_src is not None and map_hud_rgba is not None
+                if sc.index == 1:
+                    z = 1.00 + 0.048 * eased
+                    px, py = 0.50, 0.50
+                else:
+                    z = 1.050 - 0.050 * eased
+                    px, py = 0.50, 0.50
+                frame = subpixel_crop_resize(map_src, W, H, z, px, py).convert("RGBA")
+                frame = Image.alpha_composite(frame, map_hud_rgba).convert("RGB")
+            else:
+                assert static_bg is not None
+                frame = static_bg.copy()
+                for src_img, (vx0, vy0, vx1, vy1), (z0, z1), (px0, px1), (py0, py1) in animated_windows:
+                    vw, vh = vx1 - vx0, vy1 - vy0
+                    z = z0 + (z1 - z0) * eased
+                    px = px0 + (px1 - px0) * eased
+                    py = py0 + (py1 - py0) * eased
+                    patch = subpixel_crop_resize(src_img, vw, vh, z, px, py)
+                    frame.paste(patch, (vx0, vy0))
+            proc.stdin.write(frame.tobytes())
+    finally:
+        proc.stdin.close()
+
+    stderr_out = proc.stderr.read().decode("utf-8", errors="ignore") if proc.stderr else ""
+    ret = proc.wait()
+    if ret != 0:
+        print("STDERR:", stderr_out[-2000:])
+        raise RuntimeError(f"FFmpeg rawvideo failed for scene {sc.index} ({ret})")
 
 
 def assemble_final_video(
@@ -1721,18 +1771,23 @@ def assemble_final_video(
         str(voice_master),
     ], desc="Mezcla y normalización de locución maestra")
 
-    # 2) Mezcla final voz + ambiente musical sutil a -23 dB bajo la voz
+    # 2) Mezcla final voz + música acústica real con ducking suave (sidechain) para claridad de emisión
     audio_final = TMP_DIR / "audio_final.wav"
     run_cmd([
         "ffmpeg", "-y",
         "-i", str(voice_master),
         "-i", str(music_wav),
         "-filter_complex",
-        f"[0:a]volume=1.0[vo];[1:a]volume=-23dB[mu];[vo][mu]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]",
+        (
+            "[0:a]asplit=2[vo][sc];"
+            "[1:a]volume=-14dB[mubase];"
+            "[mubase][sc]sidechaincompress=threshold=0.025:ratio=3.5:attack=70:release=420:makeup=1[muducked];"
+            "[vo][muducked]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[aout]"
+        ),
         "-map", "[aout]", "-t", f"{total_dur:.3f}",
         "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le",
         str(audio_final),
-    ], desc="Mezcla final voz + música ambiental (-23 dB)")
+    ], desc="Mezcla final voz + música real CC BY 4.0 con ducking suave")
 
     # 3) Encadenar los 7 clips con xfade=0.60s + fade-in/out + subtítulos ASS quemados
     out_mp4 = VIDEO_DIR / "santa-maria-del-campo-documental.mp4"
@@ -1762,13 +1817,13 @@ def assemble_final_video(
         "-map", "[vfinal]",
         "-map", f"{len(SCENES)}:a",
         "-t", f"{total_dur:.3f}",
-        "-r", "25",
-        "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-maxrate", "1500k", "-bufsize", "3000k",
+        "-r", "30",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-maxrate", "1700k", "-bufsize", "3400k",
         "-pix_fmt", "yuv420p",
         "-movflags", "+faststart",
-        "-c:a", "aac", "-b:a", "128k", "-ar", "48000",
+        "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
         str(out_mp4),
-    ], desc="Ensamblaje final MP4 (H.264 + AAC + xfade + subtítulos)")
+    ], desc="Ensamblaje final MP4 (30fps H.264 + AAC 160k + xfade + subtítulos)")
 
     return out_mp4
 
@@ -1832,9 +1887,9 @@ def main() -> None:
         render_video_overlay(sc, OVERLAYS_DIR / f"overlay_{sc.index:02d}.png")
     render_poster()
 
-    print("\n=== 5. Síntesis de música ambiental y generación de subtítulos (.srt / .vtt / .ass) ===")
+    print("\n=== 5. Preparación de música documental real (CC BY 4.0) y subtítulos (.srt / .vtt / .ass) ===")
     music_wav = TMP_DIR / "ambient_chamber.wav"
-    synthesize_ambient_music(total_dur, scene_starts, music_wav)
+    prepare_music_track(total_dur, music_wav)
     ass_path = build_subtitles(timings, scene_starts)
 
     print("\n=== 6. Renderizado Ken Burns por escena y ensamblaje final MP4 ===")
@@ -1866,10 +1921,9 @@ def main() -> None:
     assert final_dur <= 120.0, f"FALLO: duración {final_dur}s > 120.0s"
     assert size_mb < 25.0, f"FALLO: tamaño {size_mb:.2f} MB >= 25 MB"
 
-    # Extraer 4 fotogramas de control (Escenas 1, 4, 5 y 7, en mitad de una frase con subtítulo visible!)
-    sample_scenes = [1, 4, 5, 7]
-    for s_idx in sample_scenes:
-        ts = scene_starts[s_idx - 1] + 5.5
+    # Extraer 5 fotogramas de control (Escenas 1, 2 [t=22s], 4, 5 y 7)
+    sample_points = [(1, 5.5), (2, 22.0), (4, 51.0), (5, 67.0), (7, 98.5)]
+    for s_idx, ts in sample_points:
         out_frame = TMP_DIR / f"verify_escena_{s_idx:02d}.jpg"
         run_cmd([
             "ffmpeg", "-y", "-ss", f"{ts:.2f}", "-i", str(out_mp4),
